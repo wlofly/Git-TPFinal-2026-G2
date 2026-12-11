@@ -23,7 +23,7 @@ void printMenu(void)
 {
     printf("\n");
     printf("1 - Génération suivante\n");
-    printf("2 - Enchaîner N générations\n");
+    printf("2 - Enchainer N générations\n");
     printf("0 - Quitter\n");
 }
 
