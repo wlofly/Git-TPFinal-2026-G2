@@ -4,10 +4,12 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include "grid.h"
 #include "rules.h"
 #include "display.h"
+#include "file.h"
 
 int main(void)
 {
@@ -41,6 +43,59 @@ int main(void)
                 generation++;
                 printGrid(grid, generation);
                 break;
+            case 3: {
+                char name[128];
+                int status = askString("Nom de la sauvegarde : ", name, sizeof(name));
+                if (status < 0) {
+                    option = 0;
+                    break;
+                }
+                if (status > 0) {
+                    printf("Erreur : nom de sauvegarde trop long.\n");
+                    break;
+                }
+                if (name[0] == '\0' || strchr(name, '/') != NULL || strchr(name, '\\') != NULL) {
+                    printf("Erreur : nom de sauvegarde invalide.\n");
+                    break;
+                }
+
+                char path[256];
+                snprintf(path, sizeof(path), "saves/%s.txt", name);
+                if (saveToFile(path, grid) == 0) {
+                    printf("Grille sauvegardée dans \"%s\".\n", path);
+                } else {
+                    fprintf(stderr, "Erreur : impossible de sauvegarder dans \"%s\".\n", path);
+                }
+                break;
+            }
+            case 4: {
+                char path[256];
+                int status = askString("Chemin du fichier : ", path, sizeof(path));
+                if (status < 0) {
+                    option = 0;
+                    break;
+                }
+                if (status > 0) {
+                    printf("Erreur : chemin de fichier trop long.\n");
+                    break;
+                }
+                if (path[0] == '\0') {
+                    printf("Erreur : chemin de fichier invalide.\n");
+                    break;
+                }
+
+                Cell **loaded = loadFromFile(path);
+                if (loaded == NULL) {
+                    printf("La grille courante est conservée.\n");
+                } else {
+                    freeGrid(grid);
+                    grid = loaded;
+                    generation = 0;
+                    printf("Grille chargée depuis \"%s\".\n", path);
+                    printGrid(grid, generation);
+                }
+                break;
+            }
             default:
                 printf("Option inconnue.\n");
                 break;

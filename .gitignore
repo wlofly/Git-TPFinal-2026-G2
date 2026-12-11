@@ -8,6 +8,10 @@ test_rules
 # Debug
 *.dSYM/
 
+# Sauvegardes (on conserve le dossier dans Git)
+saves/*
+!saves/.gitkeep
+
 # Fichiers système / éditeurs
 .DS_Store
 Thumbs.db
